@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abhijay — Sky Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-0:#eaf6fc;
+    --sky-1:#d7ecf8;
+    --sky-2:#bfe0f2;
+    --cloud:#ffffff;
+    --line:#cfe6f4;
+    --accent:#6fb6e0;
+    --accent-dark:#3f88b3;
+    --ink:#274a5e;
+    --ink-soft:#5c7d8f;
+    --gold:#f0cf7f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Nunito Sans', sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(600px 300px at 85% -5%, var(--sky-1), transparent),
+      radial-gradient(500px 260px at 10% 0%, var(--sky-1), transparent),
+      var(--sky-0);
+    min-height:100vh;
+  }
+  h1,h2,h3,.nav-item{ font-family:'Quicksand', sans-serif; }
+
+  .cloud-layer{ position:fixed; inset:0; overflow:hidden; z-index:0; pointer-events:none; }
+  .cloud{ position:absolute; background:var(--cloud); border-radius:50px; opacity:0.75; }
+  .cloud:before, .cloud:after{ content:""; position:absolute; background:var(--cloud); border-radius:50%; }
+  .c1{ width:120px; height:40px; top:8%; left:-160px; animation:drift 38s linear infinite; }
+  .c1:before{ width:60px; height:60px; top:-28px; left:15px; }
+  .c1:after{ width:44px; height:44px; top:-18px; left:60px; }
+  .c2{ width:90px; height:32px; top:22%; left:-140px; animation:drift 52s linear infinite; animation-delay:-10s; }
+  .c2:before{ width:46px; height:46px; top:-20px; left:10px; }
+  .c2:after{ width:34px; height:34px; top:-14px; left:46px; }
+  .c3{ width:150px; height:46px; top:4%; left:-190px; animation:drift 65s linear infinite; animation-delay:-30s; }
+  .c3:before{ width:70px; height:70px; top:-32px; left:20px; }
+  .c3:after{ width:54px; height:54px; top:-22px; left:78px; }
+  @keyframes drift{ to{ transform:translateX(140vw); } }
+
+  header{ position:relative; z-index:1; max-width:880px; margin:0 auto; padding:2.5rem 1.5rem 1rem; text-align:center; }
+  .kite{ font-size:34px; display:inline-block; }
+  header h1{ font-size:28px; font-weight:700; margin:0.4rem 0 0.2rem; }
+  header p{ color:var(--ink-soft); margin:0; font-size:14px; letter-spacing:0.02em; }
+
+  nav{ position:sticky; top:0; z-index:5; backdrop-filter:blur(6px); background:rgba(234,246,252,0.85); border-bottom:1px solid var(--line); margin-top:1.5rem; }
+  .nav-inner{ max-width:880px; margin:0 auto; padding:0 1.5rem; display:flex; gap:0.5rem; justify-content:center; }
+  .nav-item{ appearance:none; border:none; background:transparent; cursor:pointer; padding:0.9rem 1.1rem; font-size:15px; font-weight:600; color:var(--ink-soft); border-bottom:3px solid transparent; transition:color 0.2s, border-color 0.2s; }
+  .nav-item:hover{ color:var(--accent-dark); }
+  .nav-item.active{ color:var(--accent-dark); border-bottom-color:var(--accent); }
+
+  main{ position:relative; z-index:1; max-width:880px; margin:0 auto; padding:2rem 1.5rem 4rem; }
+  section{ display:none; animation:rise 0.35s ease; }
+  section.active{ display:block; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
+
+  .card{ background:#ffffffcc; border:1px solid var(--line); border-radius:16px; padding:1.4rem 1.6rem; margin-bottom:1.2rem; }
+  .card h2{ margin:0 0 0.4rem; font-size:19px; }
+  .card p{ margin:0.3rem 0; line-height:1.65; font-size:15px; color:var(--ink); }
+  .card ul{ margin:0.4rem 0 0; padding-left:1.2rem; line-height:1.75; font-size:15px; }
+  .tag{ display:inline-block; background:var(--sky-2); color:var(--accent-dark); font-size:12px; font-weight:600; padding:3px 10px; border-radius:999px; margin:0.2rem 0.3rem 0 0; }
+
+  .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1rem; }
+  .proj{ background:#ffffffcc; border:1px solid var(--line); border-radius:16px; padding:1.2rem 1.3rem; }
+  .proj .dot{ width:10px; height:10px; border-radius:50%; background:var(--accent); display:inline-block; margin-right:8px; }
+  .proj h3{ margin:0.3rem 0 0.4rem; font-size:16px; }
+  .proj p{ margin:0; font-size:13.5px; color:var(--ink-soft); line-height:1.6; }
+  .proj .status{ margin-top:0.7rem; font-size:12px; font-weight:600; color:var(--accent-dark); }
+
+  .btn{ appearance:none; border:1px solid var(--accent); background:var(--accent); color:#fff; font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px; padding:0.6rem 1.2rem; border-radius:999px; cursor:pointer; transition:transform 0.15s, background 0.2s; }
+  .btn:hover{ background:var(--accent-dark); }
+  .btn:active{ transform:scale(0.97); }
+  .btn.ghost{ background:transparent; color:var(--accent-dark); }
+  .btn.small{ padding:0.35rem 0.8rem; font-size:12px; }
+  .hidden{ display:none !important; }
+
+  /* Windows 12 concept - dark Windows 11/12 style */
+  .win12-overlay{
+    position:fixed; inset:0; z-index:50; overflow:hidden;
+    background:
+      radial-gradient(1200px 800px at 75% 20%, #1c3a63 0%, transparent 55%),
+      radial-gradient(1000px 700px at 15% 85%, #2a1f4d 0%, transparent 55%),
+      linear-gradient(160deg,#0f1b2d 0%, #182a44 55%, #0d1526 100%);
+    font-family:'Segoe UI', 'Nunito Sans', sans-serif;
+  }
+  .win12-topbar{ position:absolute; top:0.8rem; right:0.9rem; display:flex; gap:0.5rem; z-index:6; }
+  .win12-topbar .btn.small{ border-color:rgba(255,255,255,0.25); background:rgba(255,255,255,0.08); color:#fff; }
+  .win12-topbar .btn.small:hover{ background:rgba(255,255,255,0.16); }
+  .win12-desktop{ position:absolute; top:1.4rem; right:1.2rem; display:flex; flex-direction:column; gap:1.3rem; align-items:center; }
+  .win12-icon{ width:64px; text-align:center; font-size:26px; cursor:pointer; color:#fff; user-select:none; padding:6px; border-radius:8px; }
+  .win12-icon:hover{ background:rgba(255,255,255,0.12); }
+  .win12-icon span{ display:block; font-size:10.5px; margin-top:3px; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,0.6); }
+  .win12-window{ position:absolute; top:12%; left:50%; transform:translateX(-50%); width:min(420px,86%); background:#20263aee; border:1px solid rgba(255,255,255,0.12); border-radius:12px; box-shadow:0 20px 50px rgba(0,0,0,0.45); overflow:hidden; backdrop-filter:blur(10px); }
+  .win12-window .wh{ display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0.9rem; background:rgba(255,255,255,0.06); font-weight:600; font-size:13px; color:#fff; }
+  .win12-window .wb{ padding:1rem; font-size:14px; line-height:1.6; max-height:320px; overflow:auto; color:#e6ecf5; }
+  .toast{ position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); background:#20263aee; color:#fff; border:1px solid rgba(255,255,255,0.15); padding:0.9rem 1.4rem; border-radius:10px; font-size:14px; font-weight:600; box-shadow:0 12px 30px rgba(0,0,0,0.4); z-index:8; backdrop-filter:blur(8px); }
+  .win12-taskbar{
+    position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
+    display:flex; align-items:center; gap:6px; padding:6px 10px;
+    background:rgba(30,32,46,0.72); border:1px solid rgba(255,255,255,0.1);
+    border-radius:16px; backdrop-filter:blur(16px); box-shadow:0 10px 30px rgba(0,0,0,0.35);
+  }
+  .tb-btn{ width:40px; height:40px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px; color:#fff; cursor:pointer; background:transparent; border:none; }
+  .tb-btn:hover{ background:rgba(255,255,255,0.12); }
+  .tb-search{ display:flex; align-items:center; gap:8px; background:rgba(255,255,255,0.09); border-radius:20px; padding:0 14px; height:38px; color:#cfd6e4; font-size:13px; cursor:pointer; min-width:170px; }
+  .tb-search:hover{ background:rgba(255,255,255,0.15); }
+  .tb-divider{ width:1px; height:26px; background:rgba(255,255,255,0.15); margin:0 4px; }
+  .tb-clock{ font-size:12.5px; color:#e6ecf5; font-weight:600; padding:0 10px; text-align:center; line-height:1.3; cursor:pointer; border-radius:8px; }
+  .tb-clock:hover{ background:rgba(255,255,255,0.12); }
+  .win12-startmenu{ position:absolute; bottom:72px; left:50%; transform:translateX(-50%); background:#20263aee; border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:1rem; width:260px; box-shadow:0 20px 50px rgba(0,0,0,0.45); backdrop-filter:blur(16px); }
+  .win12-startmenu h4{ margin:0 0 0.6rem; font-size:12px; font-weight:600; color:#b8c2d6; text-transform:uppercase; letter-spacing:0.04em; }
+  .sm-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .sm-item{ padding:0.8rem 0.4rem; border-radius:10px; cursor:pointer; font-size:12px; color:#fff; text-align:center; }
+  .sm-item .ic{ font-size:22px; display:block; margin-bottom:4px; }
+  .sm-item:hover{ background:rgba(255,255,255,0.1); }
+  .win12-taskview{ position:absolute; inset:0; z-index:5; background:rgba(10,14,24,0.5); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; }
+  .tv-card{ background:#20263aee; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:2rem 2.4rem; color:#fff; text-align:center; font-size:14px; }
+
+  /* number guessing game */
+  .game-wrap{ background:linear-gradient(180deg,#f5fbfe,#eaf6fc); border:1px solid var(--line); border-radius:16px; padding:1.2rem 1.4rem; }
+  .diff-row{ display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1rem; }
+  .diff-row .btn{ background:#fff; color:var(--accent-dark); }
+  .diff-row .btn.active{ background:var(--accent); color:#fff; }
+  .guess-row{ display:flex; gap:0.6rem; margin:0.8rem 0; }
+  .guess-row input{ flex:1; padding:0.6rem 0.8rem; border-radius:10px; border:1px solid var(--line); font-size:15px; }
+  .heat-box{ height:60px; border-radius:12px; background:var(--sky-1); transition:background 0.3s; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff; letter-spacing:0.03em; }
+  .game-msg{ text-align:center; margin-top:0.8rem; font-size:14px; color:var(--ink-soft); }
+
+  /* dream garage */
+  .garage-heading{ font-size:14px; font-weight:700; color:var(--accent-dark); text-transform:uppercase; letter-spacing:0.06em; margin:1.6rem 0 0.8rem; }
+  .garage-heading:first-child{ margin-top:0; }
+  .garage-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; }
+  .garage-card{ background:#ffffffcc; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .garage-card img{ width:100%; height:160px; object-fit:cover; display:block; background:var(--sky-1); }
+  .garage-card .gc-label{ padding:0.7rem 0.9rem; font-size:14px; font-weight:700; color:var(--ink); }
+
+  footer{ position:relative; z-index:1; text-align:center; padding:1.5rem; font-size:12px; color:var(--ink-soft); }
+</style>
+</head>
+<body>
+
+<div class="cloud-layer">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+</div>
+
+<header>
+  <span class="kite">💠</span>
+  <h1>Abhijay</h1>
+  <p>curious coder &middot; dabbles in marketing &middot; test projects &amp; minigames &middot; animations coming soon</p>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <button class="nav-item active" data-tab="about">About me</button>
+    <button class="nav-item" data-tab="projects">Website projects</button>
+    <button class="nav-item" data-tab="game">Minigames</button>
+    <button class="nav-item" data-tab="garage">Dream cars and bikes!</button>
+  </div>
+</nav>
+
+<main>
+
+  <section id="about" class="active">
+    <div class="card">
+      <h2>Hi, I'm Abhijay</h2>
+      <p>I'm someone who's always curiously coding — poking at new ideas just to see how they work. Alongside that I like marketing, and I spend a fair bit of time building test projects and minigames for practice. I'm also starting to dig into animation — more on that soon.</p>
+      <p><span class="tag">curious coder</span><span class="tag">marketing</span><span class="tag">test projects</span><span class="tag">minigames</span><span class="tag">animations — coming soon</span></p>
+    </div>
+    <div class="card">
+      <h2>A few facts</h2>
+      <ul>
+        <li>I like to play with a Rubik's cube.</li>
+        <li>I enjoy solving picture puzzles and playing chess.</li>
+        <li>I like to read and write poems and novels — those will come out later.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="grid">
+      <div class="proj" style="grid-column:1/-1;">
+        <span class="dot"></span><h3>Windows 12 (concept)</h3>
+        <p>A realistic desktop mockup — dark Windows 11/12-style wallpaper, a floating taskbar with search and task view, and pinned app icons. Open it up and click around.</p>
+        <button class="btn" id="launchWin12" style="margin-top:0.7rem;">launch desktop</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="game">
+    <div class="game-wrap">
+      <div class="diff-row">
+        <button class="btn diff" data-diff="easy" data-max="10">easy · 0–10</button>
+        <button class="btn diff" data-diff="medium" data-max="100">medium · 0–100</button>
+        <button class="btn diff" data-diff="hard" data-max="1000">hard · 0–1000</button>
+      </div>
+      <div id="guessArea">
+        <div class="guess-row">
+          <input type="number" id="guessInput" placeholder="pick a difficulty first" disabled>
+          <button class="btn" id="guessBtn" disabled>guess</button>
+        </div>
+        <div class="heat-box" id="heatBox">pick a difficulty to begin</div>
+        <p class="game-msg" id="guessMsg"></p>
+        <p class="game-msg" id="attemptsMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="garage">
+    <div class="garage-heading">Cars</div>
+    <div class="garage-grid">
+      <div class="garage-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/2025_Porsche_Panamera_in_Lugano_Blue%2C_front_left.jpg/800px-2025_Porsche_Panamera_in_Lugano_Blue%2C_front_left.jpg" alt="Porsche Panamera" loading="lazy" onerror="this.style.display='none'">
+        <div class="gc-label">Porsche Panamera</div>
+      </div>
+      <div class="garage-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/2022_BMW_M4_CSL.jpg/800px-2022_BMW_M4_CSL.jpg" alt="BMW M4 CSL" loading="lazy" onerror="this.style.display='none'">
+        <div class="gc-label">BMW M4 CSL</div>
+      </div>
+      <div class="garage-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Land_Rover_Defender_130_L663_Carpathian_Grey_%282%29.jpg/800px-Land_Rover_Defender_130_L663_Carpathian_Grey_%282%29.jpg" alt="Land Rover Defender 130" loading="lazy" onerror="this.style.display='none'">
+        <div class="gc-label">Defender 130</div>
+      </div>
+      <div class="garage-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/2017_MINI_Cooper_5-Door_in_Deep_Blue%2C_Front_Left%2C_10-27-2023.jpg/800px-2017_MINI_Cooper_5-Door_in_Deep_Blue%2C_Front_Left%2C_10-27-2023.jpg" alt="Mini Cooper" loading="lazy" onerror="this.style.display='none'">
+        <div class="gc-label">Mini Cooper</div>
+      </div>
+      <div class="garage-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/2025_Lamborghini_Urus_SE_-_01.jpg/800px-2025_Lamborghini_Urus_SE_-_01.jpg" alt="Lamborghini Urus" loading="lazy" onerror="this.style.display='none'">
+        <div class="gc-label">Lamborghini Urus</div>
+      </div>
+      <div class="garage-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/2020_Audi_RS_Q8_Front.jpg/800px-2020_Audi_RS_Q8_Front.jpg" alt="Audi RS Q8" loading="lazy" onerror="this.style.display='none'">
+        <div class="gc-label">Audi RS Q8</div>
+      </div>
+      <div class="garage-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Mercedes_SL_55_AMG_front.jpg/800px-Mercedes_SL_55_AMG_front.jpg" alt="Mercedes-AMG SL 55" loading="lazy" onerror="this.style.display='none'">
+        <div class="gc-label">Mercedes-AMG SL 55</div>
+      </div>
+    </div>
+
+    <div class="garage-heading">Bikes</div>
+    <div class="garage-grid">
+      <div class="garage-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Ducati_Panigale_V2S_2025.jpg/800px-Ducati_Panigale_V2S_2025.jpg" alt="Ducati Panigale V2" loading="lazy" onerror="this.style.display='none'">
+        <div class="gc-label">Ducati Panigale V2</div>
+      </div>
+      <div class="garage-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/2022-05_BMW_M_Motorrad_S1000RR.jpg/800px-2022-05_BMW_M_Motorrad_S1000RR.jpg" alt="BMW S1000RR" loading="lazy" onerror="this.style.display='none'">
+        <div class="gc-label">BMW S1000RR</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>test site &middot; soft sky theme &middot; built for Abhijay</footer>
+
+<!-- Windows 12 concept overlay -->
+<div class="win12-overlay hidden" id="win12Overlay">
+  <div class="win12-topbar">
+    <button class="btn small ghost" id="fullscreenBtn">fullscreen</button>
+    <button class="btn small ghost" id="closeWin12">close</button>
+  </div>
+
+  <div class="win12-desktop">
+    <div class="win12-icon" data-app="chrome">🌐<span>Chrome</span></div>
+    <div class="win12-icon" data-app="edge">🅴<span>Edge</span></div>
+    <div class="win12-icon" data-app="settings">⚙️<span>Settings</span></div>
+  </div>
+
+  <div class="win12-taskview hidden" id="taskView">
+    <div class="tv-card">No open windows.<br>Task view — in progress...</div>
+  </div>
+
+  <div class="win12-startmenu hidden" id="startMenu">
+    <h4>Pinned</h4>
+    <div class="sm-grid">
+      <div class="sm-item" data-app="chrome"><span class="ic">🌐</span>Chrome</div>
+      <div class="sm-item" data-app="edge"><span class="ic">🅴</span>Edge</div>
+      <div class="sm-item" data-app="settings"><span class="ic">⚙️</span>Settings</div>
+    </div>
+  </div>
+
+  <div class="win12-taskbar">
+    <button class="tb-btn" id="startMenuBtn" title="Start">⊞</button>
+    <div class="tb-search" id="searchBtn"><span>🔍</span><span>Search</span></div>
+    <button class="tb-btn" id="taskViewBtn" title="Task view">▭</button>
+    <div class="tb-divider"></div>
+    <button class="tb-btn" data-app="chrome" title="Chrome">🌐</button>
+    <button class="tb-btn" data-app="edge" title="Edge">🅴</button>
+    <button class="tb-btn" data-app="settings" title="Settings">⚙️</button>
+    <div class="tb-divider"></div>
+    <div class="tb-clock" id="taskClock"></div>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.nav-item');
+  const sections = document.querySelectorAll('main section');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('active'));
+    sections.forEach(s => s.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.tab).classList.add('active');
+  }));
+
+  /* ---------- Windows 12 concept ---------- */
+  const overlay = document.getElementById('win12Overlay');
+  document.getElementById('launchWin12').addEventListener('click', () => overlay.classList.remove('hidden'));
+  document.getElementById('closeWin12').addEventListener('click', () => {
+    overlay.classList.add('hidden');
+    if (document.fullscreenElement) document.exitFullscreen();
+  });
+  document.getElementById('fullscreenBtn').addEventListener('click', () => {
+    if (!document.fullscreenElement) overlay.requestFullscreen?.();
+    else document.exitFullscreen();
+  });
+
+  const appNames = { chrome:'Chrome', edge:'Edge', settings:'Settings' };
+  function showToast(label){
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = (label || 'App') + ' — in progress...';
+    overlay.appendChild(t);
+    setTimeout(() => t.remove(), 1600);
+  }
+  document.querySelectorAll('[data-app]').forEach(el => el.addEventListener('click', () => {
+    showToast(appNames[el.dataset.app]);
+    document.getElementById('startMenu').classList.add('hidden');
+    document.getElementById('taskView').classList.add('hidden');
+  }));
+
+  document.getElementById('startMenuBtn').addEventListener('click', () => {
+    document.getElementById('startMenu').classList.toggle('hidden');
+    document.getElementById('taskView').classList.add('hidden');
+  });
+  document.getElementById('searchBtn').addEventListener('click', () => showToast('Search'));
+  document.getElementById('taskViewBtn').addEventListener('click', () => {
+    document.getElementById('taskView').classList.toggle('hidden');
+    document.getElementById('startMenu').classList.add('hidden');
+  });
+
+  function updateClock(){
+    const now = new Date();
+    const time = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    const date = now.toLocaleDateString([], {month:'numeric', day:'numeric', year:'numeric'});
+    document.getElementById('taskClock').innerHTML = time + '<br>' + date;
+  }
+  updateClock();
+  setInterval(updateClock, 1000 * 10);
+
+  /* ---------- Number guessing game ---------- */
+  const diffButtons = document.querySelectorAll('.diff-row .btn');
+  const guessInput = document.getElementById('guessInput');
+  const guessBtn = document.getElementById('guessBtn');
+  const heatBox = document.getElementById('heatBox');
+  const guessMsg = document.getElementById('guessMsg');
+  const attemptsMsg = document.getElementById('attemptsMsg');
+  let target = null, maxVal = null, attempts = 0, won = false;
+
+  function heatColor(percent){
+    const hue = 210 - (210 * percent);
+    return `hsl(${hue}, 70%, 55%)`;
+  }
+
+  function startRound(max){
+    maxVal = max;
+    target = Math.floor(Math.random() * (max + 1));
+    attempts = 0;
+    won = false;
+    guessInput.disabled = false;
+    guessBtn.disabled = false;
+    guessInput.value = '';
+    guessInput.placeholder = 'guess between 0 and ' + max;
+    guessInput.min = 0;
+    guessInput.max = max;
+    heatBox.style.background = 'var(--sky-1)';
+    heatBox.textContent = 'cold';
+    guessMsg.textContent = 'Guess a number between 0 and ' + max + '.';
+    attemptsMsg.textContent = '';
+  }
+
+  diffButtons.forEach(btn => btn.addEventListener('click', () => {
+    diffButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    startRound(parseInt(btn.dataset.max, 10));
+  }));
+
+  function submitGuess(){
+    if (won || target === null) return;
+    const val = parseInt(guessInput.value, 10);
+    if (isNaN(val) || val < 0 || val > maxVal){
+      guessMsg.textContent = 'Enter a number between 0 and ' + maxVal + '.';
+      return;
+    }
+    attempts += 1;
+    const distance = Math.abs(target - val);
+    const percent = 1 - (distance / maxVal);
+    heatBox.style.background = heatColor(percent);
+
+    if (val === target){
+      won = true;
+      heatBox.textContent = 'found it!';
+      guessMsg.textContent = 'Correct — it was ' + target + '.';
+      attemptsMsg.textContent = 'Solved in ' + attempts + ' guess' + (attempts === 1 ? '' : 'es') + '. Pick a difficulty to play again.';
+      guessInput.disabled = true;
+      guessBtn.disabled = true;
+    } else {
+      heatBox.textContent = percent > 0.85 ? 'burning hot' : percent > 0.6 ? 'warm' : percent > 0.3 ? 'cool' : 'cold';
+      guessMsg.textContent = val < target ? 'Too low — try higher.' : 'Too high — try lower.';
+      attemptsMsg.textContent = 'Attempts: ' + attempts;
+    }
+  }
+  guessBtn.addEventListener('click', submitGuess);
+  guessInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitGuess(); });
+</script>
+
+</body>
+</html>
